@@ -45,9 +45,9 @@
     </p>
   </section>
 
-  <div class="video-container" style="display: flex; justify-content: center; align-items: center; width: 100%; margin: 40px 0;">
-    <iframe width="560" height="315" src="https://www.youtube.com/embed/f3rOx0h80p4?si=d_WMoHWMEWn9oOVi" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </div>
+<div class="video-container" style="display: flex; justify-content: center; align-items: center; width: 100%; margin: 40px 0;">
+  <iframe width="560" height="315" src="https://www.youtube.com/embed/TSRusUkm6jI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
 
   <section class="games-section" id="games">
     <h2 style="text-align: center; margin-bottom: 20px;">Ports</h2>
@@ -55,14 +55,14 @@
     <div class="game-cards" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
       <div class="game-card">
         <img src="assets/undertale.png" alt="Undertale">
-        <div class="card-status">Wii and Wii U done</div>
+        <div class="card-status">All platforms out</div>
         <div class="card-title">UNDERTALE</div>
         <div class="card-engine">Uses cinnamon, a GML runner in C for both platforms. Has bottom/touch screen features for 3DS.</div>
       </div>
 
       <div class="game-card">
         <img src="assets/deltarune.jpg" alt="Deltarune">
-        <div class="card-status">Chapter 1 released for Wii</div>
+        <div class="card-status">Chapter 1 released for Wii (Single screen playable on Cinnamon Launcher)</div>
         <div class="card-title">DELTARUNE Chapters 1-5</div>
         <div class="card-engine">Uses cinnamon, a GML runner in C for both platforms. Has bottom/touch screen features for 3DS.</div>
       </div>
@@ -76,7 +76,7 @@
 
       <div class="game-card">
         <img src="assets/cinnamonlauncher.png" alt="Cinnamon Launcher">
-        <div class="card-status">In Development</div>
+        <div class="card-status">3DS Released!</div>
         <div class="card-title">Cinnamon Launcher</div>
         <div class="card-engine">A general runner for GameMaker games for both platforms.</div>
       </div>
@@ -87,6 +87,14 @@
     <h2 style="text-align: center; margin-bottom: 20px;">Meet the Developers</h2>
     
     <div class="game-cards" style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+
+        <div class="game-card">
+        <img src="assets/devs/casriel.jpg" alt="casriel." style="border-radius: 50%; width: 150px; height: 150px; object-fit: cover; margin: 15px auto 0; display: block;">
+        <div class="card-status">Project Owner</div>
+        <div class="card-title">casriel.</div>
+        <div class="card-engine">Main project manager, lead GML programmer, announcement maker, secondary C programmer, supervisor, etc..</div>
+      </div>
+
       <div class="game-card">
         <img src="assets/devs/dorian.png" alt="Dorian" style="border-radius: 50%; max-width: 150px; margin: 15px auto 0; display: block;">
         <div class="card-status">Project Owner</div>
@@ -94,12 +102,6 @@
         <div class="card-engine">Project Supervisor</div>
       </div>
 
-      <div class="game-card">
-        <img src="assets/devs/casriel.jpg" alt="casriel." style="border-radius: 50%; width: 150px; height: 150px; object-fit: cover; margin: 15px auto 0; display: block;">
-        <div class="card-status">Project Owner</div>
-        <div class="card-title">casriel.</div>
-        <div class="card-engine">Main project manager, lead GML programmer, announcement maker, secondary C programmer, supervisor, etc..</div>
-      </div>
 
       <div class="game-card">
         <img src="assets/devs/gray.png" alt="Gray" style="border-radius: 50%; max-width: 150px; margin: 15px auto 0; display: block;">
@@ -120,11 +122,12 @@
   <section id="patcher" class="text-section">
     <h2 class="section-title">Patcher</h2>
     <p>
-      The patcher for UNDERTALE and DELTARUNE 3DS and UNDERTALE and DELTARUNE Wii.
+      The patcher for Cinnamon Launcher and UNDERTALE 3DS.
     <div class="patcher-box" style="display: block; position: relative; text-align: center; margin: 20px 0; min-height: 50px;">
       <a href="patcher.html" class="patcher-cta" style="display: inline-block; text-decoration: none;">Go to the Patcher!</a>
     </div>
   </section>
+
 
   <section id="how-its-made" class="text-section">
     <h2 class="section-title">How it's Made</h2>
@@ -169,20 +172,20 @@
 
       <div class="faq-item">
         <b class="faq-question">What about fangames (Undertale Red & Yellow, Undertale Plus, etc)?</b>
-        <p class="faq-answer">The runner <i>can</i> run mods, though don't expect full support for now. Some mods may not run at all.</p>
+        <p class="faq-answer">The runner <i>can</i> run mods, though don't expect all to work for now.</p>
       </div>
 
       <div class="faq-item">
         <b class="faq-question">Can I contact you / help out with the port?</b>
         <p class="faq-answer">
           Cinnamon is an open source project! Anyone can contribute towards expanding the project. 
-          You can view the repo <a href="https://github.com/Project-Sunshine-Native/cinnamon" target="_blank">here</a>!
+          You can view the repo <a href="https://github.com/Project-Sunshine-Native/cinnamon-runner" target="_blank">here</a>!
         </p>
       </div>
 
       <div class="faq-item">
         <b class="faq-question">Do you plan on porting other games to the Wii U, Wii, GameCube, and 3DS?</b>
-        <p class="faq-answer">For now, no. This does not mean you still cant play OTHER GameMaker games via Cinnamon Launcher, however.</p>
+        <p class="faq-answer">In the future, we will consider taking our hand at other games.</p>
       </div>
 
       <div class="faq-item">
@@ -210,7 +213,7 @@
       <a href="https://discord.gg/undertale3ds" target="_blank">Discord</a>
     </p>
     <br>
-    <p>Not affiliated with Toby Fox, Materia Collective, or MasterSwordRemix. All trademarks belong to their respective owners.<br>Ports made and playtested by our lovely developer and playtester team. Logo made by derpanddum. </p>
+    <p>Not affiliated with Toby Fox, YoYo Games, Materia Collective, or MasterSwordRemix. All trademarks belong to their respective owners.<br>Ports made and playtested by our lovely developer and playtester team. Logo made by derpanddum. </p>
     <br>
     <p>Website made by <a href="https://github.com/casrielasriel" target="_blank">casriel</a> and <a href="https://github.com/dorian-osly" target="_blank">dorian</a>!</p>
   </footer>
