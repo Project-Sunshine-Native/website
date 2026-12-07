@@ -73,7 +73,7 @@ export async function cleanOldTemporaryFiles() {
     const root = await navigator.storage.getDirectory();
     const directory = await root.getDirectoryHandle('cinnamon-preprocessor-cache', { create: true });
     for await (const [name] of directory.entries()) {
-      const match = /^(?:scratch|zip)-(\d+)-/.exec(name);
+      const match = /^(?:scratch|zip|cia)-(\d+)-/.exec(name);
       if (match && Date.now() - Number(match[1]) > 24 * 60 * 60 * 1000) {
         await directory.removeEntry(name).catch(() => {});
       }

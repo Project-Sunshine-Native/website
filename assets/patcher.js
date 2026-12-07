@@ -7,9 +7,10 @@ var _kM = [];
 var _kD = [0x3a,0xf7,0x5c,0x91,0x2e,0xd4,0x8b,0x60,0x15,0xca,0x4f,0xa2];
 
 var gameFolderFiles = [];
+var gameFolderAllFiles = [];
 var gameFolderName = '';
 var preprocessWorker = null;
-var preprocessAssetVersion = '20261114-memory-stream-2';
+var preprocessAssetVersion = '20261206-texture-formats';
 var preprocessLogLines = [];
 var preprocessLogPending = [];
 var preprocessLogTimer = null;
@@ -195,6 +196,24 @@ function getRootGameMakerDataPath(entries) {
   return '';
 }
 
+// UNDERTALE on 3DS is built into a standalone CIA: the install is checksum
+// verified, its data file is xdelta-patched, and the preprocessed game is
+// packed into the base CIA's RomFS.
+function isUndertaleCiaMode(patchTarget, target) {
+  return (patchTarget || getSelectedPatchTarget()) === 'undertale' && (target || getSelectedTarget()) === '3ds';
+}
+
+function detectUndertaleVersion(entries) {
+  var paths = {};
+  (entries || gameFolderAllFiles).forEach(function(entry) {
+    paths[normalizeUploadPath(entry.path).toLowerCase()] = true;
+  });
+  if (paths['data.win']) return { os: 'windows', label: 'Windows', root: '' };
+  if (paths['game.unx']) return { os: 'linux', label: 'Linux', root: '' };
+  if (paths['assets/game.unx']) return { os: 'linux', label: 'Linux', root: 'assets/' };
+  return null;
+}
+
 function updateTargetUi() {
   var target = getSelectedTarget();
   var patchName = getPatchDisplayName(getSelectedPatchTarget());
@@ -203,6 +222,13 @@ function updateTargetUi() {
     var row = radio.closest('.radio-row');
     if (row) row.classList.toggle('checked', radio.checked);
   });
+  if (gameFolderFiles.length && isUndertaleCiaMode()) {
+    var version = detectUndertaleVersion();
+    setStatus(version
+      ? gameFolderName + ' (' + version.label + ' version) ready for UNDERTALE on 3DS.'
+      : 'Warning: selected folder does not look like an UNDERTALE install (no data.win or game.unx).');
+    return;
+  }
   setStatus(gameFolderFiles.length ? gameFolderName + ' ready for ' + patchName + ' on ' + target.toUpperCase() + '.' : 'Ready.');
 }
 
@@ -249,17 +275,20 @@ function handleGameFolder(input) {
 
   var firstPath = normalizeUploadPath(files[0].webkitRelativePath || files[0].name);
   gameFolderName = firstPath.indexOf('/') >= 0 ? firstPath.substring(0, firstPath.indexOf('/')) : 'game';
-  gameFolderFiles = files.map(function(file) {
+  gameFolderAllFiles = files.map(function(file) {
     var uploadPath = normalizeUploadPath(file.webkitRelativePath || file.name);
     return {
       file: file,
       path: stripUploadRoot(uploadPath)
     };
   }).filter(function(entry) {
-    return entry.path !== '' && shouldIncludeGameFolderFile(entry.path);
+    return entry.path !== '';
+  });
+  gameFolderFiles = gameFolderAllFiles.filter(function(entry) {
+    return shouldIncludeGameFolderFile(entry.path);
   });
 
-  var hasGameMakerData = !!getRootGameMakerDataPath(gameFolderFiles);
+  var hasGameMakerData = !!getRootGameMakerDataPath(gameFolderFiles) || !!detectUndertaleVersion(gameFolderAllFiles);
 
   document.getElementById('gameFolderPath').value = gameFolderName + ' (' + gameFolderFiles.length + ' files)';
   if (hasGameMakerData) {
@@ -270,8 +299,10 @@ function handleGameFolder(input) {
 }
 
 function showOutputNote() {
-  var target = getSelectedTarget();
-  showDialog('Output Folder', 'Since this runs in a browser, downloaded files\nwill go to your default Downloads folder.\n\nExtract the zip at the root of your SD card afterward.', [
+  var afterDownload = isUndertaleCiaMode()
+    ? 'Install UNDERTALE.cia on your 3DS with FBI afterward.'
+    : 'Extract the zip at the root of your SD card afterward.';
+  showDialog('Output Folder', 'Since this runs in a browser, downloaded files\nwill go to your default Downloads folder.\n\n' + afterDownload, [
     { label: 'OK', cls: 'yes', action: closeDialog }
   ]);
 }
@@ -341,6 +372,7 @@ function resetLog() {
 function createPreprocessWorker() {
   var url = new URL('assets/preprocess-worker.js', window.location.href);
   url.searchParams.set('v', preprocessAssetVersion);
+  url.searchParams.set('load', Date.now().toString(36));
   return new Worker(url, { type: 'module' });
 }
 
@@ -503,8 +535,19 @@ function startPatch() {
     return;
   }
 
+  var target = getSelectedTarget();
+  var patchTarget = getSelectedPatchTarget();
+  var ciaMode = isUndertaleCiaMode(patchTarget, target);
+  var undertaleVersion = ciaMode ? detectUndertaleVersion(gameFolderAllFiles) : null;
+  if (ciaMode && !undertaleVersion) {
+    showDialog('Missing Game Data', 'The selected folder does not look like an UNDERTALE install.\n\nSelect the folder that contains data.win (Windows) or game.unx (Linux).', [
+      { label: 'OK', cls: 'yes', action: closeDialog }
+    ]);
+    return;
+  }
+
   var rootGameMakerDataPath = getRootGameMakerDataPath(gameFolderFiles);
-  var hasGameMakerData = !!rootGameMakerDataPath;
+  var hasGameMakerData = ciaMode || !!rootGameMakerDataPath;
   if (!hasGameMakerData) {
     showDialog('Missing Game Data', 'The selected folder does not contain data.win or game.unx at its root.', [
       { label: 'OK', cls: 'yes', action: closeDialog }
@@ -519,10 +562,17 @@ function startPatch() {
     return;
   }
 
-  var target = getSelectedTarget();
-  var patchTarget = getSelectedPatchTarget();
   var patchName = getPatchDisplayName(patchTarget);
   var installPath = zipRootForTarget(target, patchTarget);
+  if (ciaMode) {
+    showDialog('Confirm Preprocess', 'Detected the ' + undertaleVersion.label + ' version of UNDERTALE.\n\n' +
+      'This will verify your game files, apply the 3DS patch, preprocess the assets and build UNDERTALE.cia in your browser.\n\n' +
+      'Install the downloaded CIA with FBI or another CIA installer.\n\nReady to preprocess?', [
+      { label: 'No',  cls: '',    action: closeDialog },
+      { label: 'Yes', cls: 'yes', action: function() { closeDialog(); runPreprocess(); } }
+    ]);
+    return;
+  }
   var msg = 'This will run the ' + patchName + ' ' + getTargetDisplayName(target) + ' asset preprocessor in your browser.\n\nThe generated zip will contain ' + installPath + ' and should be extracted at the SD card root.\n\nReady to preprocess?';
   showDialog('Confirm Preprocess', msg, [
     { label: 'No',  cls: '',    action: closeDialog },
@@ -542,14 +592,21 @@ function runPreprocess() {
   Promise.resolve().then(function() {
     var target = getSelectedTarget();
     var patchTarget = getSelectedPatchTarget();
+    var ciaMode = isUndertaleCiaMode(patchTarget, target);
+    var undertaleVersion = ciaMode ? detectUndertaleVersion(gameFolderAllFiles) : null;
+    if (ciaMode && !undertaleVersion) throw new Error('The selected folder does not look like an UNDERTALE install.');
     setProgress(2);
     return {
       target: target,
       patchTarget: patchTarget,
+      mode: ciaMode ? 'undertale-cia' : 'assets',
+      undertaleOs: undertaleVersion ? undertaleVersion.os : '',
+      undertaleRoot: undertaleVersion ? undertaleVersion.root : '',
       wiiAppFolderName: getWiiDolPackageFolder(patchTarget),
       wiiGameInstallPath: getWiiGameInstallPath(patchTarget),
       inputDataPath: patchTarget === 'general' ? getRootGameMakerDataPath(gameFolderFiles) : '',
-      filesForPreprocess: gameFolderFiles
+      // CIA mode needs every file (executables included) for checksum verification.
+      filesForPreprocess: ciaMode ? gameFolderAllFiles : gameFolderFiles
     };
   }).then(function(runConfig) {
     var target = runConfig.target;
@@ -580,12 +637,17 @@ function runPreprocess() {
       } else if (data.type === 'done') {
         cleanupPreprocessWorker();
         var targetName = getTargetDisplayName(target);
-        downloadBlob(data.zip, zipFileNameForTarget(target));
+        downloadBlob(data.output, data.fileName || zipFileNameForTarget(target));
         setProgress(100);
         document.getElementById('progressArea').classList.remove('visible');
         document.getElementById('completeArea').classList.add('visible');
-        document.getElementById('completeSub').textContent = 'You should see the ' + targetName + ' asset zip in your Downloads folder.';
-        setStatus('Done! ' + targetName + ' asset zip saved to your Downloads folder.');
+        if (runConfig.mode === 'undertale-cia') {
+          document.getElementById('completeSub').textContent = 'You should see ' + data.fileName + ' in your Downloads folder. Install it on your 3DS with FBI.';
+          setStatus('Done! ' + data.fileName + ' saved to your Downloads folder.');
+        } else {
+          document.getElementById('completeSub').textContent = 'You should see the ' + targetName + ' asset zip in your Downloads folder.';
+          setStatus('Done! ' + targetName + ' asset zip saved to your Downloads folder.');
+        }
         btn.disabled = false;
       } else if (data.type === 'error') {
         cleanupPreprocessWorker();
@@ -600,6 +662,9 @@ function runPreprocess() {
 
     preprocessWorker.postMessage({
       type: 'run',
+      mode: runConfig.mode,
+      undertaleOs: runConfig.undertaleOs,
+      undertaleRoot: runConfig.undertaleRoot,
       files: runConfig.filesForPreprocess,
       gameFolderName: gameFolderName,
       wiiAppFolderName: runConfig.wiiAppFolderName,

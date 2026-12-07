@@ -1,0 +1,10 @@
+spr_vines_flowey etc1a4
+spr_vines_flowey_2 etc1a4
+spr_vines_flowey_3 etc1a4
+spr_bgpipe etc1a4
+spr_pipepart etc1a4
+bg_border_anime_1080 etc1a4
+bg_border_castle_1080 etc1a4
+bg_border_truelab_1080 etc1a4
+bg_border_tundra_1080 etc1a4
+bg_border_water1_1080 etc1a4
